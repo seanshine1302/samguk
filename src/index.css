@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #121417;
+  --color-ink-light: #1C2026;
+  --color-ink-panel: #171A1F;
+  --color-hanji: #E8DEC8;
+  --color-hanji-muted: #B6AA92;
+  --color-gold: #C8A45D;
+  --color-jade: #3BA99C;
+  --color-crimson: #9E2A2B;
+  --font-serif: 'Noto Serif KR', Georgia, serif;
+  --font-sans: 'Noto Sans KR', system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #121417;
+    color: #E8DEC8;
+    min-height: 100%;
+  }
+
+  h1, h2, h3, .font-serif-kr {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Subtle traditional hanji fiber & sumi ink vignette */
+.hanji-surface {
+  background-color: #171A1F;
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(200, 164, 93, 0.06), transparent 45%),
+    radial-gradient(circle at 80% 85%, rgba(59, 169, 156, 0.05), transparent 45%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(232, 222, 200, 0.015) 0px,
+      rgba(232, 222, 200, 0.015) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+.parchment-book {
+  background-color: #EDE3CC;
+  color: #1E1A14;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(168, 134, 72, 0.14), transparent 50%),
+    radial-gradient(circle at 85% 80%, rgba(120, 90, 45, 0.12), transparent 55%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(120, 95, 55, 0.03) 0px,
+      rgba(120, 95, 55, 0.03) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+}
+
+@media (min-width: 768px) {
+  .vertical-rl-md {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+  }
+}
+
+@keyframes jadePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(59, 169, 156, 0.45), 0 0 18px rgba(59, 169, 156, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(59, 169, 156, 0), 0 0 28px rgba(59, 169, 156, 0.6);
+  }
+}
+
+.animate-jade-pulse {
+  animation: jadePulse 2s infinite;
+}
+
+@keyframes flameFlicker {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.03); }
+}
+
+.animate-flame {
+  animation: flameFlicker 2.4s ease-in-out infinite;
+}
+
+/* Custom Oriental scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #121417;
+}
+::-webkit-scrollbar-thumb {
+  background: #3A3429;
+  border-radius: 4px;
+  border: 1px solid #C8A45D44;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C8A45D88;
+}
