@@ -17,16 +17,48 @@ function getTagStyle(tag) {
   return 'bg-white/10 text-[#E8DEC8] border-white/25';
 }
 
+function getScribeAlignment(jeongsa, gii) {
+  if (jeongsa > gii) {
+    return {
+      label: '정사 우위',
+      frameClass: 'border-[#C8A45D] shadow-[0_0_16px_rgba(200,164,93,0.38)]',
+      badgeClass: 'bg-[#C8A45D]/15 border-[#C8A45D]/60 text-[#C8A45D]',
+      dotClass: 'bg-[#C8A45D]',
+    };
+  }
+  if (gii > jeongsa) {
+    return {
+      label: '기이 우위',
+      frameClass: 'border-[#3BA99C] shadow-[0_0_16px_rgba(59,169,156,0.38)]',
+      badgeClass: 'bg-[#3BA99C]/15 border-[#3BA99C]/60 text-[#3BA99C]',
+      dotClass: 'bg-[#3BA99C]',
+    };
+  }
+  return {
+    label: '중도 균형',
+    frameClass:
+      'border-[#E8DEC8]/75 ring-1 ring-[#C8A45D]/55 shadow-[0_0_14px_rgba(200,164,93,0.22)]',
+    badgeClass: 'bg-[#E8DEC8]/10 border-[#C8A45D]/50 text-[#E8DEC8]',
+    dotClass: 'bg-gradient-to-r from-[#C8A45D] to-[#E8DEC8]',
+  };
+}
+
 export default function EventModal({
   event,
   flags,
   result,
+  jeongsa = 50,
+  gii = 50,
+  act = 1,
+  chronicleLog = [],
   onSelectChoice,
   onContinue,
   onCancel,
   allowCancel = false,
 }) {
   if (!event) return null;
+
+  const alignment = getScribeAlignment(jeongsa, gii);
 
   return (
     <div className="max-w-4xl mx-auto px-3 sm:px-6 py-6">
@@ -80,9 +112,37 @@ export default function EventModal({
 
               {/* Choices */}
               <div className="space-y-3">
-                <div className="text-xs text-[#B6AA92] font-medium flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#C8A45D]" />
-                  사관의 선택을 내리십시오
+                <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+                  <div className="text-xs text-[#B6AA92] font-medium flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#C8A45D]" />
+                    사관의 선택을 내리십시오
+                  </div>
+
+                  {/* Scribe Biseorang Portrait & Alignment */}
+                  <div className="flex items-center gap-3 self-end sm:self-auto px-3 py-2 rounded-xl bg-[#121417]/80 border border-[#C8A45D]/25">
+                    <div className="text-right">
+                      <div className="font-serif-kr text-xs sm:text-sm font-bold text-[#E8DEC8]">
+                        사관 비서랑
+                      </div>
+                      <span
+                        className={`inline-flex items-center gap-1.5 mt-0.5 text-[11px] font-medium px-2 py-0.5 rounded-full border ${alignment.badgeClass}`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`w-1.5 h-1.5 rounded-full ${alignment.dotClass}`}
+                        />
+                        {alignment.label}
+                      </span>
+                    </div>
+                    <OrientalImage
+                      src="/assets/characters/biseorang.png"
+                      alt="사관 비서랑"
+                      hanja="史官"
+                      variant="character"
+                      className={`w-12 h-14 sm:w-14 sm:h-16 rounded-lg border-2 bg-[#121417] shrink-0 transition-all duration-300 ${alignment.frameClass}`}
+                      imgClassName="object-cover object-top"
+                    />
+                  </div>
                 </div>
 
                 {event.choices.map((choice) => {
@@ -167,6 +227,21 @@ export default function EventModal({
           ) : (
             /* Outcome Summary Screen */
             <div className="space-y-5">
+              <div
+                key={`${result.title}-${chronicleLog.length}`}
+                className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg border border-[#9E2A2B]/80 bg-[#9E2A2B]/15 text-[#F2C6C6] shadow-[0_0_14px_rgba(158,42,43,0.22)] animate-seal-stamp"
+              >
+                <span
+                  aria-hidden="true"
+                  className="w-5 h-5 rounded-[3px] border border-[#9E2A2B] bg-[#9E2A2B]/25 text-[#F29B9C] font-serif-kr text-[11px] font-bold flex items-center justify-center shrink-0"
+                >
+                  印
+                </span>
+                <span className="font-serif-kr text-xs sm:text-sm tracking-wide">
+                  제{act}권 연대기에 기록됨 · 누적 {chronicleLog.length}번째 기록
+                </span>
+              </div>
+
               <div className="p-5 rounded-xl bg-[#121417]/90 border border-[#C8A45D]/40 space-y-3">
                 <div className="flex items-center gap-2 text-[#3BA99C] text-xs font-bold uppercase tracking-wider">
                   <CheckCircle className="w-4 h-4" />

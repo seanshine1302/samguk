@@ -31,7 +31,7 @@ export const ACT3_DATA = {
       id: 'act3_cheoyong_plague',
       title: '달밤의 처용가와 역신의 맹세',
       hanja: '處容歌 · 疫神',
-      location: '서라벌 달밤 골목 (참고 CG: /assets/cgs/cg_wonhyo_skull.jpg)',
+      location: '서라벌 달밤 골목',
       background: '/assets/backgrounds/bg_market.jpg',
       speaker: '처용',
       speakerPortrait: '/assets/characters/cheoyong.png',

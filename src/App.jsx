@@ -201,6 +201,10 @@ export default function App() {
             event={PROLOGUE_EVENT}
             flags={state.flags}
             result={state.lastEventResult}
+            jeongsa={state.jeongsa}
+            gii={state.gii}
+            act={state.act}
+            chronicleLog={state.chronicleLog}
             onSelectChoice={(event, choice) =>
               dispatch({ type: 'RESOLVE_CHOICE', event, choice })
             }
@@ -225,6 +229,10 @@ export default function App() {
             event={currentEvent}
             flags={state.flags}
             result={state.lastEventResult}
+            jeongsa={state.jeongsa}
+            gii={state.gii}
+            act={state.act}
+            chronicleLog={state.chronicleLog}
             onSelectChoice={(event, choice) =>
               dispatch({ type: 'RESOLVE_CHOICE', event, choice })
             }

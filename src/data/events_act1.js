@@ -174,7 +174,7 @@ export const ACT1_DATA = {
           addFlags: ['tiger_pact'],
           recruitCharacter: 'honyeo',
           chronicleSummary:
-            '인간이 되지 못한 호녀의 한을 기록에 새겨 맹약([tiger_pact])을 맺자, 호녀가 일행의 칼날이 되어 합류하였다.',
+            '인간이 되지 못한 호녀의 한을 기록에 새겨 맹약을 맺자, 호녀가 일행의 칼날이 되어 합류하였다.',
           outcomeText:
             '호녀가 날카로운 이빨을 드러내며 웃습니다. "내 이름을 지워 버리지 않겠다면, 이 발톱은 너의 적만을 찢으리라." 동료 [호녀]가 파티에 합류했습니다!',
         },

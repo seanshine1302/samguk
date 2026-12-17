@@ -86,6 +86,25 @@
   animation: flameFlicker 2.4s ease-in-out infinite;
 }
 
+@keyframes sealStamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.12) rotate(-2deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.98) rotate(0.4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.animate-seal-stamp {
+  animation: sealStamp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Custom Oriental scrollbar */
 ::-webkit-scrollbar {
   width: 7px;

@@ -12,7 +12,7 @@ export const HYANGGA = {
     icon: '/assets/hyangga/seodongyo.jpg',
     effectType: 'debuff_damage',
     basePower: 42,
-    verse: '선화공주님은 남몰래 정을 두고, 맛둥방 을 밤에 몰래 안고 가다.',
+    verse: '선화공주님은 남몰래 정을 두고, 맛둥방을 밤에 몰래 안고 가다.',
     description:
       '아이들의 노래가 민심을 움직여 천지간에 울려 퍼집니다. 적 전체에 주술 피해를 입히고 2턴간 혼란(아군 공격)과 공격력 감소를 부여합니다.',
   },
