@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useState } from 'react';
-import { BookOpen, Play, RotateCcw, Sparkles, Scroll } from 'lucide-react';
+import { BookOpen, Play, RotateCcw, Sparkles, Scroll, Volume2, VolumeX } from 'lucide-react';
 import {
   createInitialState,
   gameReducer,
@@ -7,6 +7,7 @@ import {
 } from './engine/gameReducer.js';
 import { getActData } from './data/actsRegistry.js';
 import { loadGame, saveGame, hasSavedGame } from './engine/storage.js';
+import { audioManager } from './engine/audioManager.js';
 import OrientalImage from './components/OrientalImage.jsx';
 import TopStatusBar from './components/TopStatusBar.jsx';
 import WorldMapPanel from './components/WorldMapPanel.jsx';
@@ -21,6 +22,17 @@ export default function App() {
   const [state, dispatch] = useReducer(gameReducer, undefined, createInitialState);
   const [partyModalOpen, setPartyModalOpen] = useState(false);
   const [saveExists, setSaveExists] = useState(() => hasSavedGame());
+  const [bgmMuted, setBgmMuted] = useState(() => audioManager.isMuted());
+
+  // Sync BGM track with current screen
+  useEffect(() => {
+    audioManager.playForScreen(state.screen);
+  }, [state.screen]);
+
+  const handleToggleBgm = () => {
+    const nextMuted = audioManager.toggleMute();
+    setBgmMuted(nextMuted);
+  };
 
   // Auto-save whenever in active gameplay screens
   useEffect(() => {
@@ -58,9 +70,11 @@ export default function App() {
     }
   };
 
+  let screenContent = null;
+
   // === TITLE SCREEN ===
   if (state.screen === 'title') {
-    return (
+    screenContent = (
       <div className="min-h-screen relative flex items-center justify-center p-4 overflow-hidden bg-[#121417]">
         <div className="pointer-events-none absolute inset-0 opacity-35">
           <OrientalImage
@@ -133,22 +147,18 @@ export default function App() {
         </div>
       </div>
     );
-  }
-
-  // === CHRONICLE ENDING SCREEN ===
-  if (state.screen === 'ending') {
-    return (
+  } else if (state.screen === 'ending') {
+    // === CHRONICLE ENDING SCREEN ===
+    screenContent = (
       <ChronicleEnding
         state={state}
         onBack={() => dispatch({ type: 'RETURN_FROM_ENDING' })}
         onNewGame={() => dispatch({ type: 'START_NEW_GAME' })}
       />
     );
-  }
-
-  // === BATTLE SCREEN ===
-  if (state.screen === 'battle' && state.pendingBattle) {
-    return (
+  } else if (state.screen === 'battle' && state.pendingBattle) {
+    // === BATTLE SCREEN ===
+    screenContent = (
       <BattleScene
         state={state}
         pendingBattle={state.pendingBattle}
@@ -158,105 +168,136 @@ export default function App() {
         onRetreat={() => dispatch({ type: 'BATTLE_RETREAT' })}
       />
     );
-  }
+  } else {
+    // === SHARED SHELL WITH TOP STATUS BAR ===
+    const actData = getActData(state.act);
+    const currentEvent =
+      state.screen === 'prologue'
+        ? PROLOGUE_EVENT
+        : actData.events?.[state.activeEventId] || null;
 
-  // === SHARED SHELL WITH TOP STATUS BAR ===
-  const actData = getActData(state.act);
-  const currentEvent =
-    state.screen === 'prologue'
-      ? PROLOGUE_EVENT
-      : actData.events?.[state.activeEventId] || null;
-
-  return (
-    <div className="min-h-screen bg-[#121417] text-[#E8DEC8] pb-10">
-      <TopStatusBar
-        state={state}
-        onOpenParty={() => setPartyModalOpen(true)}
-        onOpenChronicle={() =>
-          dispatch({ type: 'OPEN_ENDING_PREVIEW', returnTo: state.screen })
-        }
-        onSaveGame={handleManualSave}
-        onReturnTitle={() => dispatch({ type: 'RETURN_TO_TITLE' })}
-      />
-
-      {/* Toast Notification */}
-      {state.toast && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl border border-[#C8A45D]/60 bg-[#171A1F]/95 text-xs sm:text-sm text-[#E8DEC8] shadow-2xl flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-[#C8A45D]" />
-          <span>{state.toast.message}</span>
-        </div>
-      )}
-
-      {state.screen === 'prologue' && (
-        <EventModal
-          event={PROLOGUE_EVENT}
-          flags={state.flags}
-          result={state.lastEventResult}
-          onSelectChoice={(event, choice) =>
-            dispatch({ type: 'RESOLVE_CHOICE', event, choice })
-          }
-          onContinue={() => dispatch({ type: 'CLOSE_RESULT_TO_MAP' })}
-          allowCancel={false}
-        />
-      )}
-
-      {state.screen === 'map' && (
-        <WorldMapPanel
+    screenContent = (
+      <div className="min-h-screen bg-[#121417] text-[#E8DEC8] pb-10">
+        <TopStatusBar
           state={state}
-          onSelectNode={(nodeId) => dispatch({ type: 'OPEN_NODE', nodeId })}
           onOpenParty={() => setPartyModalOpen(true)}
           onOpenChronicle={() =>
-            dispatch({ type: 'OPEN_ENDING_PREVIEW', returnTo: 'map' })
+            dispatch({ type: 'OPEN_ENDING_PREVIEW', returnTo: state.screen })
           }
+          onSaveGame={handleManualSave}
+          onReturnTitle={() => dispatch({ type: 'RETURN_TO_TITLE' })}
         />
-      )}
 
-      {state.screen === 'event' && currentEvent && (
-        <EventModal
-          event={currentEvent}
-          flags={state.flags}
-          result={state.lastEventResult}
-          onSelectChoice={(event, choice) =>
-            dispatch({ type: 'RESOLVE_CHOICE', event, choice })
-          }
-          onContinue={() => dispatch({ type: 'CLOSE_RESULT_TO_MAP' })}
-          onCancel={() => dispatch({ type: 'RETURN_TO_MAP' })}
-          allowCancel={!state.lastEventResult}
-        />
-      )}
+        {/* Toast Notification */}
+        {state.toast && (
+          <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl border border-[#C8A45D]/60 bg-[#171A1F]/95 text-xs sm:text-sm text-[#E8DEC8] shadow-2xl flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-[#C8A45D]" />
+            <span>{state.toast.message}</span>
+          </div>
+        )}
 
-      {state.screen === 'shop' && (
-        <ShopRestModal
-          state={state}
-          onBuyItem={(itemId, price) =>
-            dispatch({ type: 'BUY_ITEM', itemId, price })
-          }
-          onRest={() => dispatch({ type: 'REST_AT_MARKET' })}
-          onRecruitWonhyo={() => dispatch({ type: 'RECRUIT_WONHYO_AT_MARKET' })}
-          onBackToMap={() => dispatch({ type: 'RETURN_TO_MAP' })}
-        />
-      )}
+        {state.screen === 'prologue' && (
+          <EventModal
+            event={PROLOGUE_EVENT}
+            flags={state.flags}
+            result={state.lastEventResult}
+            onSelectChoice={(event, choice) =>
+              dispatch({ type: 'RESOLVE_CHOICE', event, choice })
+            }
+            onContinue={() => dispatch({ type: 'CLOSE_RESULT_TO_MAP' })}
+            allowCancel={false}
+          />
+        )}
 
-      {state.screen === 'act_clear' && (
-        <ActClearModal
-          state={state}
-          onOpenChronicle={() =>
-            dispatch({ type: 'OPEN_ENDING_PREVIEW', returnTo: 'act_clear' })
-          }
-          onAdvanceNextAct={() => dispatch({ type: 'ADVANCE_NEXT_ACT' })}
-          onReturnToMap={() => dispatch({ type: 'RETURN_TO_MAP' })}
-        />
-      )}
+        {state.screen === 'map' && (
+          <WorldMapPanel
+            state={state}
+            onSelectNode={(nodeId) => dispatch({ type: 'OPEN_NODE', nodeId })}
+            onOpenParty={() => setPartyModalOpen(true)}
+            onOpenChronicle={() =>
+              dispatch({ type: 'OPEN_ENDING_PREVIEW', returnTo: 'map' })
+            }
+          />
+        )}
 
-      {partyModalOpen && (
-        <PartyInventory
-          state={state}
-          onClose={() => setPartyModalOpen(false)}
-          onSwapMember={(partyIndex, reserveIndex) =>
-            dispatch({ type: 'SWAP_PARTY_MEMBER', partyIndex, reserveIndex })
-          }
-        />
-      )}
-    </div>
+        {state.screen === 'event' && currentEvent && (
+          <EventModal
+            event={currentEvent}
+            flags={state.flags}
+            result={state.lastEventResult}
+            onSelectChoice={(event, choice) =>
+              dispatch({ type: 'RESOLVE_CHOICE', event, choice })
+            }
+            onContinue={() => dispatch({ type: 'CLOSE_RESULT_TO_MAP' })}
+            onCancel={() => dispatch({ type: 'RETURN_TO_MAP' })}
+            allowCancel={!state.lastEventResult}
+          />
+        )}
+
+        {state.screen === 'shop' && (
+          <ShopRestModal
+            state={state}
+            onBuyItem={(itemId, price) =>
+              dispatch({ type: 'BUY_ITEM', itemId, price })
+            }
+            onRest={() => dispatch({ type: 'REST_AT_MARKET' })}
+            onRecruitWonhyo={() => dispatch({ type: 'RECRUIT_WONHYO_AT_MARKET' })}
+            onBackToMap={() => dispatch({ type: 'RETURN_TO_MAP' })}
+          />
+        )}
+
+        {state.screen === 'act_clear' && (
+          <ActClearModal
+            state={state}
+            onOpenChronicle={() =>
+              dispatch({ type: 'OPEN_ENDING_PREVIEW', returnTo: 'act_clear' })
+            }
+            onAdvanceNextAct={() => dispatch({ type: 'ADVANCE_NEXT_ACT' })}
+            onReturnToMap={() => dispatch({ type: 'RETURN_TO_MAP' })}
+          />
+        )}
+
+        {partyModalOpen && (
+          <PartyInventory
+            state={state}
+            onClose={() => setPartyModalOpen(false)}
+            onSwapMember={(partyIndex, reserveIndex) =>
+              dispatch({ type: 'SWAP_PARTY_MEMBER', partyIndex, reserveIndex })
+            }
+          />
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {screenContent}
+      <button
+        type="button"
+        data-bgm-toggle="true"
+        onClick={handleToggleBgm}
+        aria-label={bgmMuted ? '배경음악 켜기' : '배경음악 끄기'}
+        aria-pressed={!bgmMuted}
+        title={bgmMuted ? '배경음악 켜기' : '배경음악 끄기'}
+        className={`fixed bottom-5 left-5 z-[60] flex items-center gap-2 px-3.5 py-2 rounded-full border backdrop-blur-md shadow-xl transition cursor-pointer hanji-surface text-xs font-serif-kr select-none ${
+          bgmMuted
+            ? 'border-[#C8A45D]/25 bg-[#171A1F]/80 text-[#B6AA92] hover:border-[#C8A45D]/55 hover:text-[#E8DEC8]'
+            : 'border-[#C8A45D]/55 bg-[#171A1F]/90 text-[#E8DEC8] hover:border-[#C8A45D] hover:brightness-110'
+        }`}
+      >
+        {bgmMuted ? (
+          <>
+            <VolumeX className="w-4 h-4 text-[#B6AA92]" />
+            <span>음소거</span>
+          </>
+        ) : (
+          <>
+            <Volume2 className="w-4 h-4 text-[#C8A45D]" />
+            <span>배경음</span>
+          </>
+        )}
+      </button>
+    </>
   );
 }
